@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#A3CFD1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Doa Umroh" />
+  <title>Doa Umroh — Panduan & Kumpulan Doa</title>
+
+  <!-- Web App Manifest via Data URI (PWA Wajib) -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <!-- Google Fonts: Plus Jakarta Sans (UI) & Amiri (Teks Arab) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Konfigurasi Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif']
+          },
+          colors: {
+            ice: '#F5F9FC',
+            coral: '#FF5A36',
+            tealSoft: '#A3CFD1',
+            tealDark: '#84B8BA',
+            ink: '#1E293B'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Gaya Dasar & Scrollbar Bersih */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #E8F0F6;
+      color: #1E293B;
+      overscroll-behavior-y: contain;
+    }
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 2.25;
+      word-spacing: 2px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .soft-shadow {
+      box-shadow: 0 10px 30px -10px rgba(30, 41, 59, 0.08);
+    }
+    .coral-shadow {
+      box-shadow: 0 8px 20px -4px rgba(255, 90, 54, 0.38);
+    }
+    .nav-shadow {
+      box-shadow: 0 12px 35px -6px rgba(30, 41, 59, 0.14);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- App Container (Mobile-First Shell, Responsif di HP & Desktop) -->
+  <div id="app-shell" class="w-full max-w-[440px] min-h-screen bg-[#F5F9FC] relative flex flex-col shadow-2xl overflow-x-hidden pb-28">
+
+    <!-- Banner Install PWA (Otomatis muncul saat beforeinstallprompt / opsi iOS) -->
+    <div id="pwa-install-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[416px] z-50 bg-white rounded-2xl p-3.5 soft-shadow border border-slate-100 flex items-center justify-between gap-3 animate-fade-up">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#A3CFD1] flex items-center justify-center shrink-0 text-white shadow-sm">
+          <i data-lucide="smartphone" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-800 truncate">Instal Aplikasi Doa Umroh</p>
+          <p class="text-[11px] text-slate-500 truncate">Bisa dibuka offline di Tanah Suci</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="px-3 py-1.5 rounded-xl bg-[#FF5A36] text-white text-xs font-semibold active:scale-95 transition">
+          Instal
+        </button>
+        <button onclick="dismissInstallBanner()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Indikator Status Offline / Mode Preview -->
+    <div id="status-bar-pill" class="hidden fixed top-3 right-3 z-40 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 shadow-sm">
+      Offline Mode
+    </div>
+
+    <!-- =========================================================
+         TAB 1: BERANDA (HOME)
+         ========================================================= -->
+    <main id="view-home" class="flex-1 flex flex-col animate-fade-up">
+      <!-- Curved Teal Header (Mengadopsi Layar Kiri Referensi) -->
+      <header class="bg-[#A3CFD1] rounded-b-[32px] px-5 pt-5 pb-16 relative overflow-hidden">
+        <!-- Ornamen Lingkaran Halus -->
+        <div class="w-44 h-44 rounded-full bg-white/15 absolute -top-12 -right-12 pointer-events-none"></div>
+        <div class="w-28 h-28 rounded-full bg-[#84B8BA]/30 absolute -bottom-8 -left-8 pointer-events-none"></div>
+
+        <!-- Baris Navigasi Atas -->
+        <div class="flex items-center justify-between relative z-10">
+          <button onclick="toggleSearchBox()" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-700 shadow-sm active:scale-95 transition" title="Cari Doa">
+            <i data-lucide="search" class="w-5 h-5 text-[#FF5A36]"></i>
+          </button>
+
+          <div class="flex flex-col items-center">
+            <div class="w-12 h-12 rounded-2xl bg-white p-1 shadow-sm flex items-center justify-center">
+              <div class="w-full h-full rounded-xl bg-[#F5F9FC] flex items-center justify-center text-[#84B8BA]">
+                <!-- Ikon Ka'bah Minimalis SVG -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7l8-4 8 4v10l-8 4-8-4V7z" fill="#1E293B" stroke="#1E293B"/>
+                  <path d="M4 10.5l8 4 8-4" stroke="#FF5A36" stroke-width="2.2"/>
+                  <path d="M12 14.5V21" stroke="#A3CFD1" stroke-width="1.5"/>
+                </svg>
+              </div>
+            </div>
+            <p id="header-greeting" class="text-white font-semibold text-sm mt-2 tracking-tight drop-shadow-sm">
+              Assalamu'alaikum, Jamaah
+            </p>
+            <span id="header-role-badge" class="hidden text-[10px] font-semibold bg-white/25 text-white px-2.5 py-0.5 rounded-full mt-0.5 backdrop-blur-sm">
+              Admin Pembimbing
+            </span>
+          </div>
+
+          <button onclick="openAuthOrProfile()" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-700 shadow-sm active:scale-95 transition relative" title="Akun / Login Admin">
+            <i data-lucide="user-round" class="w-5 h-5 text-slate-700"></i>
+            <span id="auth-dot" class="hidden w-2.5 h-2.5 rounded-full bg-[#FF5A36] border-2 border-white absolute -top-0.5 -right-0.5"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Overlapping Floating Stats & Filter Card -->
+      <section class="px-5 -mt-11 relative z-20">
+        <div class="bg-white rounded-[22px] p-4 soft-shadow">
+          <!-- 3 Metrik Ringkas -->
+          <div class="grid grid-cols-3 divide-x divide-slate-100 text-center pb-3.5">
+            <div>
+              <p id="stat-total-doa" class="text-xl font-bold text-slate-800">0</p>
+              <p class="text-[11px] font-medium text-slate-400 mt-0.5">Total Doa</p>
+            </div>
+            <div>
+              <p id="stat-total-fav" class="text-xl font-bold text-slate-800">0</p>
+              <p class="text-[11px] font-medium text-slate-400 mt-0.5">Favorit</p>
+            </div>
+            <div>
+              <p id="stat-manasik-pct" class="text-xl font-bold text-slate-800">0%</p>
+              <p class="text-[11px] font-medium text-slate-400 mt-0.5">Manasik</p>
+            </div>
+          </div>
+
+          <!-- Segmented Filter Pill (Semua | Wajib | Sunnah) -->
+          <div class="bg-[#F5F9FC] p-1 rounded-2xl grid grid-cols-3 gap-1">
+            <button onclick="setSifatFilter('Semua')" id="filter-sifat-Semua" class="sifat-btn py-2 rounded-xl text-xs font-semibold transition bg-[#FF5A36] text-white coral-shadow">
+              Semua
+            </button>
+            <button onclick="setSifatFilter('Wajib')" id="filter-sifat-Wajib" class="sifat-btn py-2 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-800">
+              Wajib
+            </button>
+            <button onclick="setSifatFilter('Sunnah')" id="filter-sifat-Sunnah" class="sifat-btn py-2 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-800">
+              Sunnah
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kotak Pencarian (Toggleable) -->
+      <section id="search-container" class="hidden px-5 mt-4 animate-fade-up">
+        <div class="bg-white rounded-2xl px-3.5 py-2.5 soft-shadow flex items-center gap-2.5 border border-slate-100">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="Cari doa (mis. Talbiyah, Tawaf, Zamzam)..." class="w-full text-sm text-slate-700 placeholder-slate-400 focus:outline-none bg-transparent" />
+          <button onclick="clearSearch()" id="btn-clear-search" class="hidden text-slate-400 hover:text-slate-600">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Kategori Doa Horizontal (Gaya Saved Routes Referensi) -->
+      <section class="mt-6">
+        <div class="px-5 flex items-center justify-between mb-3">
+          <h2 class="text-[15px] font-bold text-slate-800">Kategori Doa</h2>
+          <span id="active-cat-label" class="text-[11px] font-semibold text-[#84B8BA]">Semua Kategori</span>
+        </div>
+
+        <div id="category-scroll" class="flex gap-3 overflow-x-auto no-scrollbar px-5 pb-2">
+          <!-- Dirender oleh JS -->
+        </div>
+      </section>
+
+      <!-- Featured Teal Card (Doa Utama: Bacaan Talbiyah) -->
+      <section class="px-5 mt-3">
+        <div onclick="openFeaturedTalbiyah()" class="cursor-pointer bg-[#A3CFD1] rounded-[22px] p-4 text-white relative overflow-hidden soft-shadow active:scale-[0.98] transition">
+          <div class="w-32 h-32 rounded-full bg-white/15 absolute -right-6 -bottom-10 pointer-events-none"></div>
+          <div class="w-20 h-20 rounded-full bg-[#84B8BA]/40 absolute right-12 -top-8 pointer-events-none"></div>
+
+          <div class="flex items-center gap-3.5 relative z-10">
+            <div class="w-14 h-14 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center shrink-0 border border-white/30">
+              <i data-lucide="sparkles" class="w-7 h-7 text-white"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider bg-white/25 px-2 py-0.5 rounded-full">Doa Utama</span>
+                <span class="text-[10px] font-medium text-white/90">Ihram & Perjalanan</span>
+              </div>
+              <h3 class="font-bold text-base mt-1 truncate">Bacaan Talbiyah Umroh</h3>
+              <p class="text-xs text-white/90 truncate mt-0.5">Labbaikallahumma labbaik...</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white text-[#FF5A36] flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daftar Doa Umroh -->
+      <section class="px-5 mt-6">
+        <div class="bg-white rounded-[24px] p-4 soft-shadow">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="text-[15px] font-bold text-slate-800">Daftar Doa</h2>
+            <span id="list-count-pill" class="px-3 py-1 rounded-full bg-[#A3CFD1]/25 text-[#588D90] text-[11px] font-semibold">
+              0 Doa
+            </span>
+          </div>
+
+          <!-- Skeleton Loading -->
+          <div id="doa-loading" class="hidden space-y-3">
+            <div class="h-16 rounded-2xl skeleton"></div>
+            <div class="h-16 rounded-2xl skeleton"></div>
+            <div class="h-16 rounded-2xl skeleton"></div>
+          </div>
+
+          <!-- List Kontainer -->
+          <div id="doa-list-container" class="divide-y divide-slate-100">
+            <!-- Dirender oleh JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         TAB 2: TAWAF & SA'I (COUNTER & DOA PUTARAN)
+         ========================================================= -->
+    <main id="view-counter" class="hidden flex-1 flex flex-col px-5 pt-5 animate-fade-up">
+      <!-- Top Bar (Gaya Layar Tengah Referensi) -->
+      <div class="flex items-center justify-between mb-5">
+        <button onclick="switchTab('home')" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-700 soft-shadow active:scale-95 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h1 class="text-lg font-bold text-slate-800">Tawaf & Sa'i</h1>
+        <button onclick="confirmResetCounter()" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-600 soft-shadow active:scale-95 transition" title="Reset Hitungan">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Segmented Tabs: Tawaf | Sa'i | Favorit -->
+      <div class="bg-white p-1.5 rounded-2xl soft-shadow grid grid-cols-3 gap-1 mb-5">
+        <button onclick="setCounterSubTab('tawaf')" id="subtab-tawaf" class="subtab-btn py-2.5 rounded-xl text-xs font-semibold transition bg-[#FF5A36] text-white coral-shadow">
+          Tawaf
+        </button>
+        <button onclick="setCounterSubTab('sai')" id="subtab-sai" class="subtab-btn py-2.5 rounded-xl text-xs font-semibold transition text-slate-500">
+          Sa'i
+        </button>
+        <button onclick="setCounterSubTab('favorit')" id="subtab-favorit" class="subtab-btn py-2.5 rounded-xl text-xs font-semibold transition text-slate-500">
+          Favorit
+        </button>
+      </div>
+
+      <!-- Konten Counter Tawaf / Sa'i -->
+      <div id="counter-panel">
+        <!-- Featured Teal Card (Gaya Transport Card Referensi) -->
+        <div class="bg-[#A3CFD1] rounded-[24px] p-5 text-white relative overflow-hidden soft-shadow mb-4">
+          <!-- Ornamen Lingkaran Geometris Persis Referensi -->
+          <div class="w-52 h-52 rounded-full border border-white/25 bg-white/10 absolute -right-12 -top-12 pointer-events-none"></div>
+          <div class="w-36 h-36 rounded-full bg-[#84B8BA]/35 absolute -left-10 -bottom-14 pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <div class="flex items-start justify-between">
+              <div>
+                <p id="counter-card-title" class="text-xs font-medium text-white/90">Penghitung Putaran Tawaf</p>
+                <p id="counter-card-subtitle" class="text-[11px] text-white/75 mt-0.5">Hajar Aswad → Mengelilingi Ka'bah</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-baseline justify-between">
+              <div>
+                <span class="text-xs text-white/80 block">Putaran Saat Ini</span>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span id="counter-current-num" class="text-4xl font-extrabold tracking-tight">1</span>
+                  <span class="text-base font-semibold text-white/80">/ 7</span>
+                </div>
+              </div>
+              <span id="counter-status-badge" class="px-3 py-1 rounded-full bg-white/25 text-[11px] font-semibold backdrop-blur-sm">
+                Sedang Berjalan
+              </span>
+            </div>
+
+            <!-- 7 Indikator Titik Putaran -->
+            <div id="counter-dots" class="flex items-center justify-between gap-1.5 mt-5 pt-3 border-t border-white/20">
+              <!-- Dirender oleh JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol CTA Besar Coral Orange -->
+        <div class="flex gap-2.5 mb-6">
+          <button onclick="decrementCounter()" class="w-14 py-3.5 rounded-2xl bg-white text-slate-600 font-bold soft-shadow active:scale-95 transition flex items-center justify-center" title="Kurangi 1">
+            <i data-lucide="minus" class="w-5 h-5"></i>
+          </button>
+          <button onclick="incrementCounter()" id="btn-increment-counter" class="flex-1 py-3.5 rounded-2xl bg-[#FF5A36] text-white font-semibold text-sm coral-shadow active:scale-95 transition flex items-center justify-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            <span id="btn-increment-text">Putaran Berikutnya</span>
+          </button>
+        </div>
+
+        <!-- Daftar Doa Putaran 1-7 (Gaya History Card Referensi) -->
+        <div class="bg-white rounded-[24px] p-4 soft-shadow">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 id="counter-list-heading" class="text-[15px] font-bold text-slate-800">Doa Putaran Tawaf</h2>
+            <span id="counter-active-pill" class="px-3 py-1 rounded-full bg-[#A3CFD1] text-white text-[11px] font-semibold">
+              Putaran 1
+            </span>
+          </div>
+          <div id="counter-doa-list" class="divide-y divide-slate-100">
+            <!-- Dirender oleh JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Konten Sub-Tab Favorit -->
+      <div id="favorit-panel" class="hidden">
+        <div class="bg-white rounded-[24px] p-4 soft-shadow">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="text-[15px] font-bold text-slate-800">Doa Tersimpan</h2>
+            <span id="fav-count-pill" class="px-3 py-1 rounded-full bg-[#FF5A36]/15 text-[#FF5A36] text-[11px] font-semibold">
+              0 Doa
+            </span>
+          </div>
+          <div id="favorit-list-container" class="divide-y divide-slate-100">
+            <!-- Dirender oleh JS -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         TAB 3: PANDUAN MANASIK & PANEL ADMIN
+         ========================================================= -->
+    <main id="view-guide" class="hidden flex-1 flex flex-col px-5 pt-5 animate-fade-up">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between mb-5">
+        <button onclick="switchTab('home')" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-700 soft-shadow active:scale-95 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h1 class="text-lg font-bold text-slate-800">Panduan & Akun</h1>
+        <button onclick="openAuthOrProfile()" class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-700 soft-shadow active:scale-95 transition">
+          <i data-lucide="shield-check" class="w-5 h-5 text-[#84B8BA]"></i>
+        </button>
+      </div>
+
+      <!-- Checklist Urutan Manasik Umroh -->
+      <div class="bg-white rounded-[24px] p-4 soft-shadow mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-[15px] font-bold text-slate-800">Alur Pelaksanaan Umroh</h2>
+            <p class="text-[11px] text-slate-400">Centang tahapan yang sudah dilaksanakan</p>
+          </div>
+          <span id="manasik-progress-badge" class="px-3 py-1 rounded-full bg-[#A3CFD1] text-white text-xs font-bold">
+            0/7
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+          <div id="manasik-progress-bar" class="h-full bg-[#FF5A36] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="manasik-checklist-container" class="space-y-2.5">
+          <!-- Dirender oleh JS -->
+        </div>
+      </div>
+
+      <!-- Panel Akun / Manajemen Admin -->
+      <div id="admin-section" class="bg-white rounded-[24px] p-4 soft-shadow">
+        <!-- Dirender dinamis oleh JS sesuai status login -->
+      </div>
+    </main>
+
+    <!-- =========================================================
+         FLOATING BOTTOM NAVIGATION BAR (Persis Referensi Mockup)
+         ========================================================= -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] z-40 bg-white rounded-[28px] p-2 nav-shadow flex items-center justify-between">
+      <!-- Tab 1: Beranda -->
+      <button onclick="switchTab('home')" id="nav-home" class="nav-item flex items-center gap-2.5 px-3.5 py-2 rounded-[22px] transition-all duration-200 bg-[#FF5A36] text-white coral-shadow">
+        <span class="nav-icon-box w-8 h-8 rounded-xl bg-white text-[#FF5A36] flex items-center justify-center transition-all">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+        </span>
+        <span class="nav-label text-xs font-semibold pr-1">Beranda</span>
+      </button>
+
+      <!-- Tab 2: Tawaf & Sa'i -->
+      <button onclick="switchTab('counter')" id="nav-counter" class="nav-item flex items-center gap-2.5 px-4 py-2 rounded-[22px] transition-all duration-200 text-slate-400 hover:text-slate-600">
+        <span class="nav-icon-box w-8 h-8 rounded-xl bg-transparent flex items-center justify-center transition-all">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </span>
+        <span class="nav-label hidden text-xs font-semibold pr-1">Tawaf</span>
+      </button>
+
+      <!-- Tab 3: Panduan -->
+      <button onclick="switchTab('guide')" id="nav-guide" class="nav-item flex items-center gap-2.5 px-4 py-2 rounded-[22px] transition-all duration-200 text-slate-400 hover:text-slate-600">
+        <span class="nav-icon-box w-8 h-8 rounded-xl bg-transparent flex items-center justify-center transition-all">
+          <i data-lucide="map" class="w-5 h-5"></i>
+        </span>
+        <span class="nav-label hidden text-xs font-semibold pr-1">Panduan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: DETAIL BACA DOA (READER MODE)
+       ========================================================= -->
+  <div id="modal-doa" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#F5F9FC] w-full max-w-[440px] max-h-[92vh] rounded-t-[30px] sm:rounded-[30px] flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <!-- Header Modal -->
+      <div class="bg-[#A3CFD1] px-5 pt-4 pb-5 text-white relative shrink-0">
+        <div class="w-10 h-1 bg-white/40 rounded-full mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="modal-doa-kategori" class="text-[10px] font-bold uppercase tracking-wider bg-white/25 px-2.5 py-0.5 rounded-full">Kategori</span>
+              <span id="modal-doa-sifat" class="text-[10px] font-bold uppercase tracking-wider bg-[#FF5A36] px-2.5 py-0.5 rounded-full">Wajib</span>
+            </div>
+            <h3 id="modal-doa-judul" class="text-lg font-bold mt-2 leading-snug">Judul Doa</h3>
+          </div>
+          <button onclick="closeDoaModal()" class="w-9 h-9 rounded-xl bg-white/25 hover:bg-white/35 flex items-center justify-center shrink-0 transition">
+            <i data-lucide="x" class="w-5 h-5 text-white"></i>
+          </button>
+        </div>
+
+        <!-- Toolbar Ukuran Font & Aksi -->
+        <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/20">
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeArabicFontSize(-2)" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold">A-</button>
+            <button onclick="changeArabicFontSize(2)" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold">A+</button>
+            <button onclick="toggleLatinVisibility()" id="btn-toggle-latin" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-semibold">Latin</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyCurrentDoa()" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center" title="Salin Doa">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+            <button onclick="toggleFavoriteCurrentDoa()" id="modal-btn-fav" class="w-8 h-8 rounded-lg bg-white text-slate-400 flex items-center justify-center shadow-sm" title="Simpan Favorit">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Konten Scrollable Doa -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Kartu Teks Arab -->
+        <div class="bg-white rounded-[22px] p-5 soft-shadow">
+          <p id="modal-doa-arab" class="arabic-text text-right text-slate-800 font-bold" style="font-size: 26px;">
+            ...
+          </p>
+        </div>
+
+        <!-- Kartu Latin -->
+        <div id="modal-latin-box" class="bg-white rounded-[20px] p-4 soft-shadow">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#84B8BA] mb-1.5">Bacaan Latin</p>
+          <p id="modal-doa-latin" class="text-sm text-slate-700 italic leading-relaxed"></p>
+        </div>
+
+        <!-- Kartu Terjemahan -->
+        <div class="bg-white rounded-[20px] p-4 soft-shadow">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#FF5A36] mb-1.5">Terjemahan</p>
+          <p id="modal-doa-terjemahan" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Kartu Keterangan / Adab -->
+        <div id="modal-ket-box" class="bg-[#EBF3F5] rounded-[20px] p-4 flex items-start gap-3">
+          <i data-lucide="info" class="w-4 h-4 text-[#588D90] shrink-0 mt-0.5"></i>
+          <div>
+            <p class="text-[11px] font-bold text-[#588D90] mb-0.5">Waktu & Adab Membaca</p>
+            <p id="modal-doa-keterangan" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Navigasi Sebelumnya / Berikutnya -->
+      <div class="bg-white px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <button onclick="navigateModalDoa(-1)" id="btn-prev-doa" class="flex-1 py-2.5 rounded-xl bg-[#F5F9FC] text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Sebelumnya
+        </button>
+        <button onclick="navigateModalDoa(1)" id="btn-next-doa" class="flex-1 py-2.5 rounded-xl bg-[#FF5A36] text-white text-xs font-semibold flex items-center justify-center gap-1.5 coral-shadow active:scale-95 transition">
+          Berikutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: LOGIN CUSTOM PASSWORD (ADMIN & PESERTA)
+       ========================================================= -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[390px] rounded-[28px] p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-[#A3CFD1]/30 text-[#588D90] flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Masuk Akun</h3>
+            <p class="text-[11px] text-slate-400">Pembimbing (Admin) / Jamaah</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Info Akun Dummy saat IS_PREVIEW = true -->
+      <div id="preview-login-hint" class="hidden bg-[#F5F9FC] border border-slate-200 rounded-2xl p-3 mb-4 text-[11px] text-slate-600 space-y-1">
+        <p class="font-bold text-slate-700">Mode Preview (Data Dummy):</p>
+        <p>• Admin: <code class="bg-white px-1.5 py-0.5 rounded font-semibold text-[#FF5A36]">admin</code> / <code class="bg-white px-1.5 py-0.5 rounded font-semibold">edudigital</code></p>
+        <p>• Peserta: <code class="bg-white px-1.5 py-0.5 rounded font-semibold text-[#588D90]">peserta</code> / <code class="bg-white px-1.5 py-0.5 rounded font-semibold">edudigital</code></p>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+          <input id="login-username" type="text" required placeholder="Masukkan username" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none focus:border-[#A3CFD1]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none focus:border-[#A3CFD1]" />
+        </div>
+        <p id="login-error-msg" class="hidden text-xs text-red-500 font-medium"></p>
+
+        <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-2xl bg-[#FF5A36] text-white font-semibold text-sm coral-shadow active:scale-95 transition">
+          Masuk Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: FORM TAMBAH / EDIT DOA (KHUSUS ADMIN)
+       ========================================================= -->
+  <div id="modal-crud-doa" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[440px] max-h-[90vh] rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="crud-modal-title" class="text-base font-bold text-slate-800">Tambah Doa Baru</h3>
+        <button onclick="closeCrudModal()" class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-crud-doa" onsubmit="handleSaveDoa(event)" class="p-5 overflow-y-auto space-y-3.5 flex-1">
+        <input type="hidden" id="crud-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Doa</label>
+          <input id="crud-judul" type="text" required placeholder="Contoh: Doa Masuk Masjidil Haram" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none focus:border-[#A3CFD1]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+            <select id="crud-kategori" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none">
+              <option value="Niat & Ihram">Niat & Ihram</option>
+              <option value="Tawaf">Tawaf</option>
+              <option value="Sa'i">Sa'i</option>
+              <option value="Tahallul">Tahallul</option>
+              <option value="Ziarah">Ziarah</option>
+              <option value="Harian">Harian</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sifat</label>
+            <select id="crud-sifat" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none">
+              <option value="Wajib">Wajib</option>
+              <option value="Sunnah">Sunnah</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Urutan Tampil</label>
+            <input id="crud-urutan" type="number" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Putaran (0 = Umum, 1-7)</label>
+            <input id="crud-putaran" type="number" min="0" max="7" value="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Teks Arab</label>
+          <textarea id="crud-arab" rows="3" required dir="rtl" placeholder="اَللّٰهُمَّ..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-lg font-arabic focus:outline-none focus:border-[#A3CFD1]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Bacaan Latin</label>
+          <textarea id="crud-latin" rows="2" required placeholder="Allahumma..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none focus:border-[#A3CFD1]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Terjemahan Indonesia</label>
+          <textarea id="crud-terjemahan" rows="2" required placeholder="Ya Allah..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none focus:border-[#A3CFD1]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan / Waktu Membaca</label>
+          <input id="crud-keterangan" type="text" placeholder="Dibaca saat memasuki pintu Masjidil Haram" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F9FC] border border-slate-200 text-sm focus:outline-none focus:border-[#A3CFD1]" />
+        </div>
+
+        <button id="btn-save-doa" type="submit" class="w-full py-3 rounded-2xl bg-[#FF5A36] text-white font-semibold text-sm coral-shadow active:scale-95 transition">
+          Simpan Data Doa
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: KONFIRMASI KUSTOM (PENGGANTI confirm() & alert())
+       ========================================================= -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[340px] rounded-[24px] p-5 shadow-2xl animate-fade-up text-center">
+      <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#FF5A36] flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-circle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="text-base font-bold text-slate-800">Konfirmasi</h3>
+      <p id="confirm-message" class="text-xs text-slate-500 mt-1.5 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold active:scale-95 transition">
+          Batal
+        </button>
+        <button id="btn-confirm-yes" class="py-2.5 rounded-xl bg-[#FF5A36] text-white text-xs font-semibold coral-shadow active:scale-95 transition">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Melayang -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap animate-fade-up">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#A3CFD1]"></i>
+    <span id="toast-text">Berhasil</span>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APLIKASI & PWA
+       ========================================================= -->
+  <script>
+    // KONFIGURASI APLIKASI
+    // UBAH IS_PREVIEW KE false JIKA SUDAH DI-DEPLOY DAN DI-HUBUNGKAN KE GAS BACKEND
+    const IS_PREVIEW = false; // Set default true untuk Canvas Preview dengan Data Dummy
+
+    // Data Dummy Kumpulan Doa Umroh Lengkap (Digunakan saat IS_PREVIEW = true & fallback offline)
+    const DUMMY_DOA_LIST = [
+      {
+        ID: 'DOA-001', Urutan: 1, Kategori: 'Niat & Ihram', Sifat: 'Wajib', Putaran: 0,
+        Judul: 'Niat Umroh di Miqat',
+        TeksArab: 'لَبَّيْكَ اللَّهُمَّ عُمْرَةً',
+        TeksLatin: 'Labbaikallaahumma \'umratan.',
+        Terjemahan: 'Aku penuhi panggilan-Mu ya Allah untuk melaksanakan ibadah umroh.',
+        Keterangan: 'Dibaca saat mengambil miqat (Bir Ali, Yalamlam, Qarnul Manazil, dll) setelah memakai pakaian ihram.'
+      },
+      {
+        ID: 'DOA-002', Urutan: 2, Kategori: 'Niat & Ihram', Sifat: 'Sunnah', Putaran: 0,
+        Judul: 'Bacaan Talbiyah Umroh',
+        TeksArab: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيْكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ لَا شَرِيْكَ لَكَ',
+        TeksLatin: 'Labbaikallaahumma labbaik, labbaika laa syariika laka labbaik, innal hamda wan ni\'mata laka wal mulka laa syariika lak.',
+        Terjemahan: 'Aku penuhi panggilan-Mu ya Allah, aku penuhi panggilan-Mu. Aku penuhi panggilan-Mu, tiada sekutu bagi-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan adalah milik-Mu, tiada sekutu bagi-Mu.',
+        Keterangan: 'Diperbanyak sepanjang perjalanan dari Miqat hingga memulai Tawaf di Masjidil Haram.'
+      },
+      {
+        ID: 'DOA-003', Urutan: 3, Kategori: 'Niat & Ihram', Sifat: 'Sunnah', Putaran: 0,
+        Judul: 'Doa Masuk Masjidil Haram',
+        TeksArab: 'اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ فَحَيِّنَا رَبَّنَا بِالسَّلَامِ وَأَدْخِلْنَا الْجَنَّةَ دَارَ السَّلَامِ تَبَارَكْتَ وَتَعَالَيْتَ يَا ذَاالْجَلَالِ وَالْإِكْرَامِ. اَللّٰهُمَّ افْتَحْ لِيْ أَبْوَابَ رَحْمَتِكَ',
+        TeksLatin: 'Allaahumma antas salaamu wa minkas salaamu fahayyinaa rabbanaa bis salaami wa adkhilnal jannata daaras salaami tabaarakta wa ta\'aalaita yaa dzal jalaali wal ikraam. Allaahummaftah lii abwaaba rahmatik.',
+        Terjemahan: 'Ya Allah, Engkau sumber keselamatan dan dari-Mu datang keselamatan, hidupkanlah kami dengan keselamatan dan masukkan kami ke surga negeri keselamatan. Ya Allah, bukakanlah bagiku pintu-pintu rahmat-Mu.',
+        Keterangan: 'Dibaca saat melangkah masuk ke Masjidil Haram dengan mendahulukan kaki kanan.'
+      },
+      {
+        ID: 'DOA-004', Urutan: 4, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 0,
+        Judul: 'Doa Melihat Ka\'bah',
+        TeksArab: 'اَللّٰهُمَّ زِدْ هٰذَا الْبَيْتَ تَشْرِيْفًا وَتَعْظِيْمًا وَتَكْرِيْمًا وَمَهَابَةً وَزِدْ مَنْ شَرَّفَهُ وَكَرَّمَهُ مِمَّنْ حَجَّهُ أَوِ اعْتَمَرَهُ تَشْرِيْفًا وَتَكْرِيْمًا وَتَعْظِيْمًا وَبِرًّا',
+        TeksLatin: 'Allaahumma zid haadzal baita tasyriifan wa ta\'zhiiman wa takriiman wa mahaabatan, wa zid man syarrafahu wa karramahu mimman hajjahu awi\'tamarahu tasyriifan wa takriiman wa ta\'zhiiman wa birraa.',
+        Terjemahan: 'Ya Allah, tambahkanlah kemuliaan, keagungan, kehormatan, dan wibawa pada Baitullah ini. Dan tambahkan pula kemuliaan, kehormatan, keagungan, dan kebaikan kepada orang yang memuliakannya dari kalangan yang berhaji atau berumroh.',
+        Keterangan: 'Dibaca sambil mengangkat kedua tangan ketika pandangan pertama melihat Ka\'bah.'
+      },
+      {
+        ID: 'DOA-005', Urutan: 5, Kategori: 'Tawaf', Sifat: 'Wajib', Putaran: 1,
+        Judul: 'Doa Tawaf Putaran 1 (Istilam Hajar Aswad)',
+        TeksArab: 'بِسْمِ اللهِ وَاللهُ أَكْبَرُ. سُبْحَانَ اللهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيْمِ',
+        TeksLatin: 'Bismillaahi wallaahu akbar. Subhaanallaahi walhamdulillaahi wa laa ilaaha illallaahu wallaahu akbar, wa laa haula wa laa quwwata illaa billaahil \'aliyyil \'azhiim.',
+        Terjemahan: 'Dengan nama Allah, Allah Maha Besar. Maha Suci Allah, segala puji bagi Allah, tiada Tuhan selain Allah, Allah Maha Besar, tiada daya dan upaya kecuali dengan pertolongan Allah Yang Maha Tinggi lagi Maha Agung.',
+        Keterangan: 'Dimulai sejajar garis Hajar Aswad sambil melambaikan tangan kanan ke arah Hajar Aswad.'
+      },
+      {
+        ID: 'DOA-006', Urutan: 6, Kategori: 'Tawaf', Sifat: 'Wajib', Putaran: 2,
+        Judul: 'Doa Tawaf Putaran 2 (Di Antara Rukun Yamani)',
+        TeksArab: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+        TeksLatin: 'Rabbanaa aatinaa fid dunyaa hasanatan wa fil aakhirati hasanatan wa qinaa \'adzaaban naar.',
+        Terjemahan: 'Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.',
+        Keterangan: 'Sunnah utama dibaca setiap kali melintasi antara Rukun Yamani dan Hajar Aswad di seluruh putaran.'
+      },
+      {
+        ID: 'DOA-007', Urutan: 7, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 3,
+        Judul: 'Doa Tawaf Putaran 3 (Mohon Perlindungan)',
+        TeksArab: 'اَللّٰهُمَّ إِنِّي أَعُوْذُ بِكَ مِنَ الشَّكِّ وَالشِّرْكِ وَالشِّقَاقِ وَالنِّفَاقِ وَسُوْءِ الْأَخْلَاقِ',
+        TeksLatin: 'Allaahumma innii a\'uudzu bika minasy syakki wasy syirki wasy syiqaaqi wan nifaaqi wa suu\'il akhlaaq.',
+        Terjemahan: 'Ya Allah, sesungguhnya aku berlindung kepada-Mu dari keraguan, syirik, perpecahan, kemunafikan, dan akhlak yang buruk.',
+        Keterangan: 'Dibaca pada putaran ke-3 Tawaf sambil memperbanyak dzikir dan istighfar.'
+      },
+      {
+        ID: 'DOA-008', Urutan: 8, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 4,
+        Judul: 'Doa Tawaf Putaran 4 (Mohon Umroh Mabrur)',
+        TeksArab: 'اَللّٰهُمَّ اجْعَلْهُ عُمْرَةً مَبْرُوْرَةً وَسَعْيًا مَشْكُوْرًا وَذَنْبًا مَغْفُوْرًا وَعَمَلًا صَالِحًا مَقْبُوْلًا',
+        TeksLatin: 'Allaahummaj\'alhu \'umratan mabruuratan wa sa\'yan masykuuran wa dzanban maghfuuran wa \'amalan shaalihan maqbuulaa.',
+        Terjemahan: 'Ya Allah, jadikanlah ibadah ini umroh yang mabrur, sa\'i yang disyukuri, dosa yang diampuni, dan amal shalih yang diterima.',
+        Keterangan: 'Dibaca pada putaran ke-4 Tawaf.'
+      },
+      {
+        ID: 'DOA-009', Urutan: 9, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 5,
+        Judul: 'Doa Tawaf Putaran 5 (Mohon Naungan Arsy)',
+        TeksArab: 'اَللّٰهُمَّ أَظِلَّنِي تَحْتَ ظِلِّ عَرْشِكَ يَوْمَ لَا ظِلَّ إِلَّا ظِلُّكَ وَلَا بَاقِيَ إِلَّا وَجْهُكَ',
+        TeksLatin: 'Allaahumma azhillanii tahta zhilli \'arsyika yauma laa zhilla illaa zhilluka wa laa baaqiya illaa wajhuk.',
+        Terjemahan: 'Ya Allah, naungilah aku di bawah naungan Arsy-Mu pada hari ketika tiada naungan selain naungan-Mu dan tiada yang kekal selain Dzat-Mu.',
+        Keterangan: 'Dibaca pada putaran ke-5 Tawaf.'
+      },
+      {
+        ID: 'DOA-010', Urutan: 10, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 6,
+        Judul: 'Doa Tawaf Putaran 6 (Mohon Ampunan & Rezeki)',
+        TeksArab: 'اَللّٰهُمَّ اغْفِرْ لِي ذُنُوْبِيْ كُلَّهَا وَارْزُقْنِيْ رِزْقًا حَلَالًا طَيِّبًا وَاسِعًا',
+        TeksLatin: 'Allaahummaghfir lii dzunuubii kullahaa warzuqnii rizqan halaalan thayyiban waasi\'aa.',
+        Terjemahan: 'Ya Allah, ampunilah seluruh dosaku dan karuniakanlah kepadaku rezeki yang halal, baik, lagi luas.',
+        Keterangan: 'Dibaca pada putaran ke-6 Tawaf.'
+      },
+      {
+        ID: 'DOA-011', Urutan: 11, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 7,
+        Judul: 'Doa Tawaf Putaran 7 (Mohon Iman & Khusnul Khotimah)',
+        TeksArab: 'اَللّٰهُمَّ إِنِّي أَسْأَلُكَ إِيْمَانًا كَامِلًا وَيَقِيْنًا صَادِقًا وَقَلْبًا خَاشِعًا وَلِسَانًا ذَاكِرًا وَتَوْبَةً نَصُوْحًا',
+        TeksLatin: 'Allaahumma innii as\'aluka iimaanan kaamilan wa yaqiinan shaadiqan wa qalban khaasyi\'an wa lisaanan dzaakiran wa taubatan nashuuhaa.',
+        Terjemahan: 'Ya Allah, aku memohon kepada-Mu iman yang sempurna, keyakinan yang benar, hati yang khusyuk, lisan yang selalu berdzikir, dan taubat nasuha.',
+        Keterangan: 'Putaran terakhir Tawaf, ditutup dengan shalat sunnah 2 rakaat di belakang Maqam Ibrahim.'
+      },
+      {
+        ID: 'DOA-012', Urutan: 12, Kategori: 'Tawaf', Sifat: 'Sunnah', Putaran: 0,
+        Judul: 'Doa Minum Air Zamzam',
+        TeksArab: 'اَللّٰهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا وَاسِعًا وَشِفَاءً مِنْ كُلِّ دَاءٍ',
+        TeksLatin: 'Allaahumma innii as\'aluka \'ilman naafi\'an wa rizqan waasi\'an wa syifaa\'an min kulli daa\'.',
+        Terjemahan: 'Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan dari segala penyakit.',
+        Keterangan: 'Dibaca menghadap kiblat sebelum meminum air Zamzam setelah shalat sunnah Tawaf.'
+      },
+      {
+        ID: 'DOA-013', Urutan: 13, Kategori: 'Sa\'i', Sifat: 'Wajib', Putaran: 1,
+        Judul: 'Doa Memulai Sa\'i di Bukit Shafa (Putaran 1)',
+        TeksArab: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ، أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ. اَللهُ أَكْبَرُ اَللهُ أَكْبَرُ اَللهُ أَكْبَرُ',
+        TeksLatin: 'Innash shafaa wal marwata min sya\'aa\'irillaah, abda\'u bimaa bada\'allaahu bih. Allaahu akbar, Allaahu akbar, Allaahu akbar.',
+        Terjemahan: 'Sesungguhnya Shafa dan Marwah adalah sebagian dari syiar Allah. Aku memulai dengan apa yang Allah mulai dengannya. Allah Maha Besar (3x).',
+        Keterangan: 'Dibaca di atas Bukit Shafa menghadap Ka\'bah sebelum berjalan menuju Bukit Marwah.'
+      },
+      {
+        ID: 'DOA-014', Urutan: 14, Kategori: 'Sa\'i', Sifat: 'Sunnah', Putaran: 2,
+        Judul: 'Doa Sa\'i di Antara Dua Pilar Hijau (Putaran 2–6)',
+        TeksArab: 'رَبِّ اغْفِرْ وَارْحَمْ وَاعْفُ وَتَكَرَّمْ وَتَجَاوَزْ عَمَّا تَعْلَمُ إِنَّكَ تَعْلَمُ مَا لَا نَعْلَمُ إِنَّكَ أَنْتَ اللهُ الْأَعَزُّ الْأَكْرَمُ',
+        TeksLatin: 'Rabbighfir warham wa\'fu wa takarram wa tajaawaz \'ammaa ta\'lam, innaka ta\'lamu maa laa na\'lam, innaka antallaahul a\'azzul akram.',
+        Terjemahan: 'Ya Tuhanku, ampunilah, rahmatilah, maafkanlah, bermurah hatilah, dan hapuskanlah dosa-dosaku yang Engkau ketahui. Sesungguhnya Engkau Maha Mulia lagi Maha Pemurah.',
+        Keterangan: 'Dibaca saat melewati area lampu/pilar hijau (jamaah pria disunnahkan berlari kecil).'
+      },
+      {
+        ID: 'DOA-015', Urutan: 15, Kategori: 'Sa\'i', Sifat: 'Sunnah', Putaran: 7,
+        Judul: 'Doa Selesai Sa\'i di Bukit Marwah (Putaran 7)',
+        TeksArab: 'اَللّٰهُمَّ رَبَّنَا تَقَبَّلْ مِنَّا وَعَافِنَا وَاعْفُ عَنَّا وَعَلَى طَاعَتِكَ وَشُكْرِكَ أَعِنَّا',
+        TeksLatin: 'Allaahumma rabbanaa taqabbal minnaa wa \'aafinaa wa\'fu \'annaa wa \'alaa thaa\'atika wa syukrika a\'innaa.',
+        Terjemahan: 'Ya Allah Tuhan kami, terimalah amal ibadah kami, berilah kami kesehatan, maafkanlah kami, dan tolonglah kami untuk senantiasa taat dan bersyukur kepada-Mu.',
+        Keterangan: 'Dibaca di Bukit Marwah pada akhir putaran ke-7 sebelum melaksanakan Tahallul.'
+      },
+      {
+        ID: 'DOA-016', Urutan: 16, Kategori: 'Tahallul', Sifat: 'Wajib', Putaran: 0,
+        Judul: 'Doa Tahallul (Menggunting Rambut)',
+        TeksArab: 'اَللّٰهُمَّ اثْبُتْ لِيْ بِكُلِّ شَعْرَةٍ حَسَنَةً وَامْحُ عَنِّيْ بِهَا سَيِّئَةً وَارْفَعْ لِيْ بِهَا عِنْدَكَ دَرَجَةً',
+        TeksLatin: 'Allaahummatsbut lii bikulli sya\'ratin hasanatan wamhu \'annii bihaa sayyi\'atan warfa\' lii bihaa \'indaka darajah.',
+        Terjemahan: 'Ya Allah, tetapkanlah untukku dengan setiap helai rambut satu kebaikan, hapuskanlah dariku satu keburukan, dan angkatlah derajatku di sisi-Mu.',
+        Keterangan: 'Dibaca saat memotong/mencukur rambut sebagai penutup rangkaian ibadah Umroh.'
+      },
+      {
+        ID: 'DOA-017', Urutan: 17, Kategori: 'Ziarah', Sifat: 'Sunnah', Putaran: 0,
+        Judul: 'Doa Masuk Kota Madinah & Masjid Nabawi',
+        TeksArab: 'اَللّٰهُمَّ هٰذَا حَرَمُ رَسُوْلِكَ فَاجْعَلْهُ لِيْ وِقَايَةً مِنَ النَّارِ وَأَمَانًا مِنَ الْعَذَابِ وَسُوْءِ الْحِسَابِ',
+        TeksLatin: 'Allaahumma haadzaa haramu rasuulika faj\'alhu lii wiqaayatan minan naari wa amaanan minal \'adzaabi wa suu\'il hisaab.',
+        Terjemahan: 'Ya Allah, negeri ini adalah tanah haram Rasul-Mu, jadikanlah ia pelindung bagiku dari api neraka dan penyelamat dari siksa serta buruknya hisab.',
+        Keterangan: 'Dibaca saat tiba di Kota Madinah Al-Munawwarah dan saat ziarah ke Masjid Nabawi.'
+      },
+      {
+        ID: 'DOA-018', Urutan: 18, Kategori: 'Harian', Sifat: 'Sunnah', Putaran: 0,
+        Judul: 'Doa Keluar Masjid',
+        TeksArab: 'اَللّٰهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+        TeksLatin: 'Allaahumma innii as\'aluka min fadhlik.',
+        Terjemahan: 'Ya Allah, sesungguhnya aku memohon kepada-Mu sebagian dari karunia-Mu.',
+        Keterangan: 'Dibaca saat keluar dari Masjidil Haram atau Masjid Nabawi dengan mendahulukan kaki kiri.'
+      }
+    ];
+
+    // Daftar Kategori Horizontal
+    const CATEGORIES = [
+      { id: 'Semua', label: 'Semua', icon: 'layout-grid', bg: 'bg-teal-50', color: 'text-[#588D90]' },
+      { id: 'Niat & Ihram', label: 'Ihram', icon: 'sparkles', bg: 'bg-orange-50', color: 'text-[#FF5A36]' },
+      { id: 'Tawaf', label: 'Tawaf', icon: 'rotate-cw', bg: 'bg-blue-50', color: 'text-blue-500' },
+      { id: 'Sa\'i', label: 'Sa\'i', icon: 'footprints', bg: 'bg-emerald-50', color: 'text-emerald-600' },
+      { id: 'Tahallul', label: 'Tahallul', icon: 'scissors', bg: 'bg-purple-50', color: 'text-purple-500' },
+      { id: 'Ziarah', label: 'Ziarah', icon: 'landmark', bg: 'bg-amber-50', color: 'text-amber-600' },
+      { id: 'Harian', label: 'Harian', icon: 'sun', bg: 'bg-sky-50', color: 'text-sky-500' }
+    ];
+
+    // Daftar Checklist Urutan Manasik Umroh
+    const MANASIK_STEPS = [
+      { id: 'step-1', title: '1. Miqat & Niat Ihram', desc: 'Mandi sunnah, pakai ihram, niat & Talbiyah', cat: 'Niat & Ihram' },
+      { id: 'step-2', title: '2. Masuk Masjidil Haram', desc: 'Membaca doa masuk masjid & melihat Ka\'bah', cat: 'Niat & Ihram' },
+      { id: 'step-3', title: '3. Tawaf 7 Putaran', desc: 'Mengelilingi Ka\'bah dari Hajar Aswad', cat: 'Tawaf' },
+      { id: 'step-4', title: '4. Shalat di Maqam Ibrahim', desc: 'Shalat sunnah 2 rakaat selesai Tawaf', cat: 'Tawaf' },
+      { id: 'step-5', title: '5. Minum Air Zamzam', desc: 'Berdoa menghadap kiblat lalu minum Zamzam', cat: 'Tawaf' },
+      { id: 'step-6', title: '6. Sa\'i 7 Putaran', desc: 'Berjalan dari Bukit Shafa ke Bukit Marwah', cat: 'Sa\'i' },
+      { id: 'step-7', title: '7. Tahallul (Cukur Rambut)', desc: 'Menggunting rambut & selesai rangkaian Umroh', cat: 'Tahallul' }
+    ];
+
+    // State Global Aplikasi
+    let state = {
+      doaList: [],
+      activeTab: 'home',
+      selectedCategory: 'Semua',
+      selectedSifat: 'Semua',
+      searchQuery: '',
+      counterSubTab: 'tawaf',
+      tawafLap: Number(localStorage.getItem('umroh_tawaf_lap') || 1),
+      saiLap: Number(localStorage.getItem('umroh_sai_lap') || 1),
+      favorites: JSON.parse(localStorage.getItem('umroh_favorites') || '["DOA-002","DOA-006"]'),
+      manasikDone: JSON.parse(localStorage.getItem('umroh_manasik_done') || '[]'),
+      arabicFontSize: Number(localStorage.getItem('umroh_font_size') || 26),
+      showLatin: true,
+      currentModalList: [],
+      currentModalIndex: 0,
+      user: JSON.parse(localStorage.getItem('umroh_user') || 'null'),
+      deferredPrompt: null
+    };
+
+    // =========================================================
+    // 1. INISIALISASI PWA (MANIFEST, SERVICE WORKER, INSTALL)
+    // =========================================================
+    function initPWA() {
+      try {
+        // Ikon SVG Data URI untuk Manifest PWA
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#A3CFD1"/><rect x="136" y="136" width="240" height="240" rx="36" fill="#1E293B"/><rect x="136" y="200" width="240" height="36" fill="#FF5A36"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+        const manifestObj = {
+          name: 'Doa Umroh — Panduan & Kumpulan Doa',
+          short_name: 'Doa Umroh',
+          description: 'Aplikasi Kumpulan Doa Umroh, Penghitung Tawaf & Sa\'i, serta Panduan Manasik Offline.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F5F9FC',
+          theme_color: '#A3CFD1',
+          orientation: 'portrait',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwa-manifest').setAttribute('href', manifestUrl);
+
+        // Registrasi Service Worker via Blob URL untuk Caching & Offline Fallback
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'doa-umroh-v1';
+            self.addEventListener('install', (e) => { self.skipWaiting(); });
+            self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const clone = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+
+        // Tangkap event beforeinstallprompt untuk menampilkan banner instalasi PWA
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredPrompt = e;
+          if (!localStorage.getItem('pwa_banner_dismissed')) {
+            document.getElementById('pwa-install-banner').classList.remove('hidden');
+          }
+        });
+
+        // Monitor status online/offline
+        const updateOnlineStatus = () => {
+          const pill = document.getElementById('status-bar-pill');
+          if (!navigator.onLine) {
+            pill.textContent = 'Mode Offline (Cache Aktif)';
+            pill.classList.remove('hidden');
+          } else {
+            pill.classList.add('hidden');
+          }
+        };
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+      } catch (err) {
+        console.warn('PWA init warning:', err);
+      }
+    }
+
+    async function triggerInstallPWA() {
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        const result = await state.deferredPrompt.userChoice;
+        if (result.outcome === 'accepted') {
+          showToast('Aplikasi Doa Umroh berhasil diinstal!');
+        }
+        state.deferredPrompt = null;
+        document.getElementById('pwa-install-banner').classList.add('hidden');
+      } else {
+        showToast('Buka menu browser lalu pilih "Tambahkan ke Layar Utama"');
+      }
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('pwa-install-banner').classList.add('hidden');
+      localStorage.setItem('pwa_banner_dismissed', '1');
+    }
+
+    // =========================================================
+    // 2. MUAT DATA DOA (MODE PREVIEW VS GOOGLE APPS SCRIPT)
+    // =========================================================
+    function loadDoaData() {
+      const loadingEl = document.getElementById('doa-loading');
+      const listEl = document.getElementById('doa-list-container');
+      loadingEl.classList.remove('hidden');
+      listEl.classList.add('hidden');
+
+      if (IS_PREVIEW || typeof google === 'undefined' || !google.script) {
+        setTimeout(() => {
+          const savedLocal = localStorage.getItem('umroh_preview_doa');
+          state.doaList = savedLocal ? JSON.parse(savedLocal) : [...DUMMY_DOA_LIST];
+          sortDoaList();
+          loadingEl.classList.add('hidden');
+          listEl.classList.remove('hidden');
+          renderAll();
+        }, 250);
+      } else {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.success && Array.isArray(res.data)) {
+              state.doaList = res.data;
+              localStorage.setItem('umroh_cached_doa', JSON.stringify(res.data));
+            } else {
+              const cached = localStorage.getItem('umroh_cached_doa');
+              state.doaList = cached ? JSON.parse(cached) : [...DUMMY_DOA_LIST];
+            }
+            sortDoaList();
+            loadingEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            renderAll();
+          })
+          .withFailureHandler(() => {
+            const cached = localStorage.getItem('umroh_cached_doa');
+            state.doaList = cached ? JSON.parse(cached) : [...DUMMY_DOA_LIST];
+            sortDoaList();
+            loadingEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            renderAll();
+            showToast('Memuat data dari cache offline');
+          })
+          .getDoaList();
+      }
+    }
+
+    function sortDoaList() {
+      state.doaList.sort((a, b) => Number(a.Urutan || 0) - Number(b.Urutan || 0));
+    }
+
+    // =========================================================
+    // 3. RENDER UI KESELURUHAN
+    // =========================================================
+    function renderAll() {
+      renderHeaderAuth();
+      renderStats();
+      renderCategories();
+      renderDoaList();
+      renderCounterView();
+      renderGuideView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderHeaderAuth() {
+      const greeting = document.getElementById('header-greeting');
+      const badge = document.getElementById('header-role-badge');
+      const dot = document.getElementById('auth-dot');
+
+      if (state.user) {
+        greeting.textContent = `Ahlan, ${state.user.NamaLengkap || state.user.Username}`;
+        badge.textContent = state.user.Role === 'Admin' ? 'Admin Pembimbing' : 'Jamaah Terdaftar';
+        badge.classList.remove('hidden');
+        dot.classList.remove('hidden');
+      } else {
+        greeting.textContent = 'Assalamu\'alaikum, Jamaah';
+        badge.classList.add('hidden');
+        dot.classList.add('hidden');
+      }
+    }
+
+    function renderStats() {
+      document.getElementById('stat-total-doa').textContent = state.doaList.length;
+      document.getElementById('stat-total-fav').textContent = state.favorites.length;
+      const pct = Math.round((state.manasikDone.length / MANASIK_STEPS.length) * 100);
+      document.getElementById('stat-manasik-pct').textContent = pct + '%';
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-scroll');
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = state.selectedCategory === cat.id;
+        return `
+          <button onclick="setCategoryFilter('${cat.id.replace(/'/g, "\\'")}')"
+            class="shrink-0 w-[72px] h-[94px] rounded-[20px] p-2 flex flex-col items-center justify-center gap-2 transition-all duration-200 active:scale-95 ${
+              isActive
+                ? 'bg-[#FF5A36] text-white coral-shadow'
+                : 'bg-white text-slate-500 soft-shadow hover:bg-slate-50'
+            }">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center ${
+              isActive ? 'bg-white text-[#FF5A36]' : `${cat.bg} ${cat.color}`
+            }">
+              <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold truncate w-full text-center">${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('active-cat-label').textContent =
+        state.selectedCategory === 'Semua' ? 'Semua Kategori' : state.selectedCategory;
+    }
+
+    function getFilteredDoa() {
+      return state.doaList.filter((d) => {
+        const matchCat = state.selectedCategory === 'Semua' || d.Kategori === state.selectedCategory;
+        const matchSifat = state.selectedSifat === 'Semua' || d.Sifat === state.selectedSifat;
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchSearch =
+          !q ||
+          (d.Judul || '').toLowerCase().includes(q) ||
+          (d.TeksLatin || '').toLowerCase().includes(q) ||
+          (d.Terjemahan || '').toLowerCase().includes(q) ||
+          (d.Kategori || '').toLowerCase().includes(q);
+        return matchCat && matchSifat && matchSearch;
+      });
+    }
+
+    function getCategoryVisual(kategori) {
+      return CATEGORIES.find((c) => c.id === kategori) || CATEGORIES[0];
+    }
+
+    function renderDoaList() {
+      const filtered = getFilteredDoa();
+      const container = document.getElementById('doa-list-container');
+      document.getElementById('list-count-pill').textContent = `${filtered.length} Doa`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">Doa tidak ditemukan</p>
+            <p class="text-xs text-slate-400 mt-1">Coba ubah filter kategori atau kata kunci pencarian.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((doa) => {
+        const vis = getCategoryVisual(doa.Kategori);
+        const isFav = state.favorites.includes(doa.ID);
+        return `
+          <div onclick="openDoaModalById('${doa.ID}', 'filtered')" class="py-3.5 flex items-center gap-3.5 cursor-pointer group active:bg-slate-50 rounded-xl px-1 transition">
+            <div class="w-11 h-11 rounded-xl ${vis.bg} ${vis.color} flex items-center justify-center shrink-0">
+              <i data-lucide="${vis.icon}" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[13.5px] font-bold text-slate-800 truncate group-hover:text-[#FF5A36] transition">${escapeHtml(doa.Judul)}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] text-slate-400 truncate">${escapeHtml(doa.Kategori)}</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
+                  doa.Sifat === 'Wajib' ? 'bg-orange-50 text-[#FF5A36]' : 'bg-teal-50 text-[#588D90]'
+                }">${escapeHtml(doa.Sifat)}</span>
+              </div>
+            </div>
+            <button onclick="event.stopPropagation(); toggleFavorite('${doa.ID}')" class="w-9 h-9 rounded-xl flex items-center justify-center transition ${
+              isFav ? 'text-[#FF5A36] bg-orange-50' : 'text-slate-300 hover:text-slate-500'
+            }" title="Favorit">
+              <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 4. LOGIKA TAB 2: PENGHITUNG TAWAF & SA'I + FAVORIT
+    // =========================================================
+    function setCounterSubTab(sub) {
+      state.counterSubTab = sub;
+      ['tawaf', 'sai', 'favorit'].forEach((t) => {
+        const btn = document.getElementById(`subtab-${t}`);
+        if (t === sub) {
+          btn.className = 'subtab-btn py-2.5 rounded-xl text-xs font-semibold transition bg-[#FF5A36] text-white coral-shadow';
+        } else {
+          btn.className = 'subtab-btn py-2.5 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-800';
+        }
+      });
+
+      if (sub === 'favorit') {
+        document.getElementById('counter-panel').classList.add('hidden');
+        document.getElementById('favorit-panel').classList.remove('hidden');
+      } else {
+        document.getElementById('counter-panel').classList.remove('hidden');
+        document.getElementById('favorit-panel').classList.add('hidden');
+      }
+      renderCounterView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCounterView() {
+      const isTawaf = state.counterSubTab === 'tawaf';
+      const currentLap = isTawaf ? state.tawafLap : state.saiLap;
+
+      document.getElementById('counter-card-title').textContent = isTawaf
+        ? 'Penghitung Putaran Tawaf'
+        : 'Penghitung Putaran Sa\'i';
+      document.getElementById('counter-card-subtitle').textContent = isTawaf
+        ? 'Hajar Aswad → Mengelilingi Ka\'bah'
+        : currentLap % 2 === 1
+          ? 'Arah: Bukit Shafa → Bukit Marwah'
+          : 'Arah: Bukit Marwah → Bukit Shafa';
+
+      document.getElementById('counter-current-num').textContent = currentLap;
+      document.getElementById('counter-status-badge').textContent =
+        currentLap >= 7 ? 'Putaran Terakhir' : 'Sedang Berjalan';
+      document.getElementById('btn-increment-text').textContent =
+        currentLap >= 7 ? 'Selesai 7 Putaran (Reset)' : `Lanjut ke Putaran ${currentLap + 1}`;
+      document.getElementById('counter-list-heading').textContent = isTawaf
+        ? 'Doa Putaran Tawaf'
+        : 'Doa Putaran Sa\'i';
+      document.getElementById('counter-active-pill').textContent = `Putaran ${currentLap}`;
+
+      // Render 7 Titik Putaran
+      const dotsEl = document.getElementById('counter-dots');
+      dotsEl.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+        const active = n === currentLap;
+        const done = n < currentLap;
+        return `
+          <button onclick="jumpCounterLap(${n})" class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center transition ${
+            active
+              ? 'bg-[#FF5A36] text-white shadow-md scale-110'
+              : done
+                ? 'bg-white text-[#588D90]'
+                : 'bg-white/20 text-white/80 hover:bg-white/30'
+          }">${n}</button>
+        `;
+      }).join('');
+
+      // Render Daftar Doa Kategori Tawaf / Sa'i
+      const targetCat = isTawaf ? 'Tawaf' : 'Sa\'i';
+      const list = state.doaList.filter((d) => d.Kategori === targetCat);
+      const listEl = document.getElementById('counter-doa-list');
+
+      listEl.innerHTML = list.map((doa) => {
+        const isCurrentLap = Number(doa.Putaran) === currentLap;
+        return `
+          <div onclick="openDoaModalById('${doa.ID}', '${isTawaf ? 'tawaf' : 'sai'}')"
+            class="py-3.5 px-2.5 my-1 rounded-2xl flex items-center gap-3 cursor-pointer transition ${
+              isCurrentLap ? 'bg-orange-50/90 border border-[#FF5A36]/25' : 'hover:bg-slate-50'
+            }">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
+              isCurrentLap ? 'bg-[#FF5A36] text-white' : 'bg-[#F5F9FC] text-[#588D90]'
+            }">
+              ${Number(doa.Putaran) > 0 ? 'P' + doa.Putaran : '<i data-lucide="book-open" class="w-4 h-4"></i>'}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[13px] font-bold text-slate-800 truncate">${escapeHtml(doa.Judul)}</p>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(doa.TeksLatin)}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 ${isCurrentLap ? 'text-[#FF5A36]' : 'text-slate-300'} shrink-0"></i>
+          </div>
+        `;
+      }).join('');
+
+      // Render Sub-Tab Favorit
+      const favList = state.doaList.filter((d) => state.favorites.includes(d.ID));
+      document.getElementById('fav-count-pill').textContent = `${favList.length} Doa`;
+      const favEl = document.getElementById('favorit-list-container');
+
+      if (favList.length === 0) {
+        favEl.innerHTML = `
+          <div class="py-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#FF5A36] flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="heart" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">Belum ada doa favorit</p>
+            <p class="text-xs text-slate-400 mt-1">Tekan ikon hati pada doa untuk menyimpannya di sini.</p>
+          </div>
+        `;
+      } else {
+        favEl.innerHTML = favList.map((doa) => {
+          const vis = getCategoryVisual(doa.Kategori);
+          return `
+            <div onclick="openDoaModalById('${doa.ID}', 'favorit')" class="py-3.5 flex items-center gap-3 cursor-pointer">
+              <div class="w-10 h-10 rounded-xl ${vis.bg} ${vis.color} flex items-center justify-center shrink-0">
+                <i data-lucide="${vis.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] font-bold text-slate-800 truncate">${escapeHtml(doa.Judul)}</p>
+                <p class="text-[11px] text-slate-400">${escapeHtml(doa.Kategori)}</p>
+              </div>
+              <button onclick="event.stopPropagation(); toggleFavorite('${doa.ID}')" class="w-8 h-8 rounded-xl bg-orange-50 text-[#FF5A36] flex items-center justify-center">
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function incrementCounter() {
+      if (navigator.vibrate) navigator.vibrate(35);
+      if (state.counterSubTab === 'tawaf') {
+        if (state.tawafLap >= 7) {
+          state.tawafLap = 1;
+          showToast('Alhamdulillah, 7 Putaran Tawaf selesai! Counter direset.');
+        } else {
+          state.tawafLap++;
+          showToast(`Masuk Tawaf Putaran ${state.tawafLap}`);
+        }
+        localStorage.setItem('umroh_tawaf_lap', state.tawafLap);
+      } else {
+        if (state.saiLap >= 7) {
+          state.saiLap = 1;
+          showToast('Alhamdulillah, 7 Putaran Sa\'i selesai! Counter direset.');
+        } else {
+          state.saiLap++;
+          showToast(`Masuk Sa\'i Putaran ${state.saiLap}`);
+        }
+        localStorage.setItem('umroh_sai_lap', state.saiLap);
+      }
+      renderCounterView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function decrementCounter() {
+      if (state.counterSubTab === 'tawaf' && state.tawafLap > 1) {
+        state.tawafLap--;
+        localStorage.setItem('umroh_tawaf_lap', state.tawafLap);
+      } else if (state.counterSubTab === 'sai' && state.saiLap > 1) {
+        state.saiLap--;
+        localStorage.setItem('umroh_sai_lap', state.saiLap);
+      }
+      renderCounterView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function jumpCounterLap(n) {
+      if (state.counterSubTab === 'tawaf') {
+        state.tawafLap = n;
+        localStorage.setItem('umroh_tawaf_lap', n);
+      } else {
+        state.saiLap = n;
+        localStorage.setItem('umroh_sai_lap', n);
+      }
+      renderCounterView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function confirmResetCounter() {
+      openConfirmModal(
+        'Reset Penghitung?',
+        'Putaran Tawaf / Sa\'i yang sedang aktif akan dikembalikan ke Putaran 1.',
+        () => {
+          if (state.counterSubTab === 'tawaf') {
+            state.tawafLap = 1;
+            localStorage.setItem('umroh_tawaf_lap', 1);
+          } else {
+            state.saiLap = 1;
+            localStorage.setItem('umroh_sai_lap', 1);
+          }
+          renderCounterView();
+          if (window.lucide) lucide.createIcons();
+          showToast('Penghitung dikembalikan ke Putaran 1');
+        }
+      );
+    }
+
+    // =========================================================
+    // 5. LOGIKA TAB 3: PANDUAN MANASIK & PANEL ADMIN CRUD
+    // =========================================================
+    function renderGuideView() {
+      const doneCount = state.manasikDone.length;
+      const pct = Math.round((doneCount / MANASIK_STEPS.length) * 100);
+      document.getElementById('manasik-progress-badge').textContent = `${doneCount}/${MANASIK_STEPS.length}`;
+      document.getElementById('manasik-progress-bar').style.width = `${pct}%`;
+
+      const listEl = document.getElementById('manasik-checklist-container');
+      listEl.innerHTML = MANASIK_STEPS.map((step) => {
+        const checked = state.manasikDone.includes(step.id);
+        return `
+          <div class="p-3 rounded-2xl border transition flex items-center gap-3 ${
+            checked ? 'bg-teal-50/60 border-[#A3CFD1]' : 'bg-[#F5F9FC] border-transparent'
+          }">
+            <button onclick="toggleManasikStep('${step.id}')" class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${
+              checked ? 'bg-[#FF5A36] text-white' : 'bg-white border border-slate-300 text-transparent'
+            }">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </button>
+            <div class="min-w-0 flex-1" onclick="toggleManasikStep('${step.id}')">
+              <p class="text-xs font-bold ${checked ? 'text-slate-500 line-through' : 'text-slate-800'}">${step.title}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${step.desc}</p>
+            </div>
+            <button onclick="jumpToCategory('${step.cat.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl bg-white text-[#588D90] text-[10px] font-bold shadow-xs shrink-0 active:scale-95 transition">
+              Lihat Doa
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Render Panel Akun / Admin
+      const adminEl = document.getElementById('admin-section');
+      if (!state.user) {
+        adminEl.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-[#A3CFD1]/25 text-[#588D90] flex items-center justify-center shrink-0">
+                <i data-lucide="shield" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Panel Pembimbing (Admin)</h3>
+                <p class="text-[11px] text-slate-400">Login untuk tambah atau edit daftar doa</p>
+              </div>
+            </div>
+            <button onclick="openLoginModal()" class="px-4 py-2 rounded-xl bg-[#FF5A36] text-white text-xs font-semibold coral-shadow active:scale-95 transition shrink-0">
+              Login
+            </button>
+          </div>
+        `;
+      } else if (state.user.Role === 'Admin') {
+        adminEl.innerHTML = `
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-50 text-[#FF5A36]">Mode Admin</span>
+              <h3 class="text-sm font-bold text-slate-800 mt-1">${escapeHtml(state.user.NamaLengkap || state.user.Username)}</h3>
+            </div>
+            <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition">
+              Keluar
+            </button>
+          </div>
+
+          <button onclick="openCrudModal()" class="w-full py-3 rounded-2xl bg-[#FF5A36] text-white text-xs font-semibold coral-shadow active:scale-95 transition flex items-center justify-center gap-2 mb-4">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Doa Umroh Baru
+          </button>
+
+          <p class="text-xs font-bold text-slate-700 mb-2">Kelola Daftar Doa (${state.doaList.length})</p>
+          <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 pr-1">
+            ${state.doaList.map((d) => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(d.Judul)}</p>
+                  <p class="text-[10px] text-slate-400">${escapeHtml(d.Kategori)} • Urutan #${d.Urutan}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="openCrudModal('${d.ID}')" class="w-8 h-8 rounded-lg bg-teal-50 text-[#588D90] flex items-center justify-center" title="Edit">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button onclick="confirmDeleteDoa('${d.ID}', '${escapeHtml(d.Judul).replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center" title="Hapus">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        adminEl.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-teal-50 text-[#588D90] flex items-center justify-center shrink-0">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">${escapeHtml(state.user.NamaLengkap || state.user.Username)}</h3>
+                <p class="text-[11px] text-slate-400">Role: Peserta / Jamaah Umroh</p>
+              </div>
+            </div>
+            <button onclick="handleLogout()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">
+              Keluar
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function toggleManasikStep(stepId) {
+      const idx = state.manasikDone.indexOf(stepId);
+      if (idx > -1) state.manasikDone.splice(idx, 1);
+      else state.manasikDone.push(stepId);
+      localStorage.setItem('umroh_manasik_done', JSON.stringify(state.manasikDone));
+      renderStats();
+      renderGuideView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function jumpToCategory(cat) {
+      state.selectedCategory = cat;
+      switchTab('home');
+      renderCategories();
+      renderDoaList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================
+    // 6. NAVIGASI, FILTER, PENCARIAN & FAVORIT
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['home', 'counter', 'guide'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        const iconBox = navBtn.querySelector('.nav-icon-box');
+        const label = navBtn.querySelector('.nav-label');
+
+        if (t === tab) {
+          navBtn.className = 'nav-item flex items-center gap-2.5 px-3.5 py-2 rounded-[22px] transition-all duration-200 bg-[#FF5A36] text-white coral-shadow';
+          iconBox.className = 'nav-icon-box w-8 h-8 rounded-xl bg-white text-[#FF5A36] flex items-center justify-center transition-all';
+          label.classList.remove('hidden');
+        } else {
+          navBtn.className = 'nav-item flex items-center gap-2.5 px-4 py-2 rounded-[22px] transition-all duration-200 text-slate-400 hover:text-slate-600';
+          iconBox.className = 'nav-icon-box w-8 h-8 rounded-xl bg-transparent flex items-center justify-center transition-all';
+          label.classList.add('hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setCategoryFilter(cat) {
+      state.selectedCategory = cat;
+      renderCategories();
+      renderDoaList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setSifatFilter(sifat) {
+      state.selectedSifat = sifat;
+      ['Semua', 'Wajib', 'Sunnah'].forEach((s) => {
+        const btn = document.getElementById(`filter-sifat-${s}`);
+        if (s === sifat) {
+          btn.className = 'sifat-btn py-2 rounded-xl text-xs font-semibold transition bg-[#FF5A36] text-white coral-shadow';
+        } else {
+          btn.className = 'sifat-btn py-2 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-800';
+        }
+      });
+      renderDoaList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSearchBox() {
+      const box = document.getElementById('search-container');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('search-input').focus();
+      }
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !val);
+      renderDoaList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+
+    function toggleFavorite(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        showToast('Dihapus dari daftar favorit');
+      } else {
+        state.favorites.push(id);
+        showToast('Disimpan ke daftar favorit');
+      }
+      localStorage.setItem('umroh_favorites', JSON.stringify(state.favorites));
+      renderStats();
+      renderDoaList();
+      renderCounterView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================
+    // 7. MODAL BACA DOA (READER MODE)
+    // =========================================================
+    function openFeaturedTalbiyah() {
+      const talbiyah = state.doaList.find((d) => d.Judul.toLowerCase().includes('talbiyah')) || state.doaList[0];
+      if (talbiyah) openDoaModalById(talbiyah.ID, 'all');
+    }
+
+    function openDoaModalById(id, source) {
+      let list = state.doaList;
+      if (source === 'filtered') list = getFilteredDoa();
+      else if (source === 'tawaf') list = state.doaList.filter((d) => d.Kategori === 'Tawaf');
+      else if (source === 'sai') list = state.doaList.filter((d) => d.Kategori === 'Sa\'i');
+      else if (source === 'favorit') list = state.doaList.filter((d) => state.favorites.includes(d.ID));
+
+      const idx = list.findIndex((d) => d.ID === id);
+      if (idx === -1) return;
+
+      state.currentModalList = list;
+      state.currentModalIndex = idx;
+      populateDoaModal();
+      document.getElementById('modal-doa').classList.remove('hidden');
+    }
+
+    function populateDoaModal() {
+      const doa = state.currentModalList[state.currentModalIndex];
+      if (!doa) return;
+
+      document.getElementById('modal-doa-kategori').textContent = doa.Kategori;
+      document.getElementById('modal-doa-sifat').textContent = doa.Sifat;
+      document.getElementById('modal-doa-judul').textContent = doa.Judul;
+
+      const arabEl = document.getElementById('modal-doa-arab');
+      arabEl.textContent = doa.TeksArab;
+      arabEl.style.fontSize = `${state.arabicFontSize}px`;
+
+      document.getElementById('modal-doa-latin').textContent = doa.TeksLatin;
+      document.getElementById('modal-latin-box').classList.toggle('hidden', !state.showLatin);
+      document.getElementById('modal-doa-terjemahan').textContent = doa.Terjemahan;
+
+      const ketBox = document.getElementById('modal-ket-box');
+      if (doa.Keterangan) {
+        document.getElementById('modal-doa-keterangan').textContent = doa.Keterangan;
+        ketBox.classList.remove('hidden');
+      } else {
+        ketBox.classList.add('hidden');
+      }
+
+      const isFav = state.favorites.includes(doa.ID);
+      const favBtn = document.getElementById('modal-btn-fav');
+      favBtn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current text-[#FF5A36]' : 'text-slate-400'}"></i>`;
+
+      document.getElementById('btn-prev-doa').disabled = state.currentModalIndex === 0;
+      document.getElementById('btn-prev-doa').style.opacity = state.currentModalIndex === 0 ? '0.45' : '1';
+      document.getElementById('btn-next-doa').disabled = state.currentModalIndex >= state.currentModalList.length - 1;
+      document.getElementById('btn-next-doa').style.opacity = state.currentModalIndex >= state.currentModalList.length - 1 ? '0.45' : '1';
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDoaModal() {
+      document.getElementById('modal-doa').classList.add('hidden');
+    }
+
+    function navigateModalDoa(delta) {
+      const next = state.currentModalIndex + delta;
+      if (next >= 0 && next < state.currentModalList.length) {
+        state.currentModalIndex = next;
+        populateDoaModal();
+      }
+    }
+
+    function changeArabicFontSize(delta) {
+      state.arabicFontSize = Math.min(40, Math.max(18, state.arabicFontSize + delta));
+      localStorage.setItem('umroh_font_size', state.arabicFontSize);
+      document.getElementById('modal-doa-arab').style.fontSize = `${state.arabicFontSize}px`;
+    }
+
+    function toggleLatinVisibility() {
+      state.showLatin = !state.showLatin;
+      document.getElementById('modal-latin-box').classList.toggle('hidden', !state.showLatin);
+    }
+
+    function toggleFavoriteCurrentDoa() {
+      const doa = state.currentModalList[state.currentModalIndex];
+      if (!doa) return;
+      toggleFavorite(doa.ID);
+      populateDoaModal();
+    }
+
+    function copyCurrentDoa() {
+      const doa = state.currentModalList[state.currentModalIndex];
+      if (!doa) return;
+      const text = `${doa.Judul}\n\n${doa.TeksArab}\n\n${doa.TeksLatin}\n\nArtinya: "${doa.Terjemahan}"`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Teks doa berhasil disalin!');
+      } catch (e) {
+        showToast('Gagal menyalin teks');
+      }
+    }
+
+    // =========================================================
+    // 8. AUTENTIKASI LOGIN & CRUD DOA (PREVIEW & GAS BACKEND)
+    // =========================================================
+    function openAuthOrProfile() {
+      if (state.user) {
+        switchTab('guide');
+      } else {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('preview-login-hint').classList.toggle('hidden', !IS_PREVIEW);
+      document.getElementById('modal-login').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('modal-login').classList.add('hidden');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      const errEl = document.getElementById('login-error-msg');
+      const btn = document.getElementById('btn-login-submit');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+
+      const onLoginSuccess = (userObj) => {
+        btn.disabled = false;
+        btn.textContent = 'Masuk Sekarang';
+        state.user = userObj;
+        localStorage.setItem('umroh_user', JSON.stringify(userObj));
+        closeLoginModal();
+        renderAll();
+        switchTab('guide');
+        showToast(`Selamat datang, ${userObj.NamaLengkap || userObj.Username}`);
+      };
+
+      const onLoginFail = (msg) => {
+        btn.disabled = false;
+        btn.textContent = 'Masuk Sekarang';
+        errEl.textContent = msg || 'Username atau password salah.';
+        errEl.classList.remove('hidden');
+      };
+
+      if (IS_PREVIEW || typeof google === 'undefined' || !google.script) {
+        setTimeout(() => {
+          if (username === 'admin' && password === 'edudigital') {
+            onLoginSuccess({ Username: 'admin', Role: 'Admin', NamaLengkap: 'Pembimbing Umroh' });
+          } else if (username === 'peserta' && password === 'edudigital') {
+            onLoginSuccess({ Username: 'peserta', Role: 'Peserta', NamaLengkap: 'Jamaah Umroh' });
+          } else {
+            onLoginFail('Username/password dummy salah. Gunakan admin/edudigital atau peserta/edudigital.');
+          }
+        }, 300);
+      } else {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.success) onLoginSuccess(res.user);
+            else onLoginFail(res ? res.message : 'Login gagal.');
+          })
+          .withFailureHandler(() => onLoginFail('Gagal terhubung ke server GAS.'))
+          .verifyLogin(username, password);
+      }
+    }
+
+    function handleLogout() {
+      openConfirmModal('Keluar Akun?', 'Anda akan keluar dari sesi login saat ini.', () => {
+        state.user = null;
+        localStorage.removeItem('umroh_user');
+        renderAll();
+        showToast('Berhasil keluar akun');
+      });
+    }
+
+    function openCrudModal(editId = null) {
+      const form = document.getElementById('form-crud-doa');
+      form.reset();
+
+      if (editId) {
+        const d = state.doaList.find((x) => x.ID === editId);
+        if (!d) return;
+        document.getElementById('crud-modal-title').textContent = 'Edit Doa Umroh';
+        document.getElementById('crud-id').value = d.ID;
+        document.getElementById('crud-judul').value = d.Judul;
+        document.getElementById('crud-kategori').value = d.Kategori;
+        document.getElementById('crud-sifat').value = d.Sifat;
+        document.getElementById('crud-urutan').value = d.Urutan;
+        document.getElementById('crud-putaran').value = d.Putaran;
+        document.getElementById('crud-arab').value = d.TeksArab;
+        document.getElementById('crud-latin').value = d.TeksLatin;
+        document.getElementById('crud-terjemahan').value = d.Terjemahan;
+        document.getElementById('crud-keterangan').value = d.Keterangan || '';
+      } else {
+        document.getElementById('crud-modal-title').textContent = 'Tambah Doa Baru';
+        document.getElementById('crud-id').value = '';
+        document.getElementById('crud-urutan').value = state.doaList.length + 1;
+        document.getElementById('crud-putaran').value = 0;
+      }
+      document.getElementById('modal-crud-doa').classList.remove('hidden');
+    }
+
+    function closeCrudModal() {
+      document.getElementById('modal-crud-doa').classList.add('hidden');
+    }
+
+    function handleSaveDoa(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-doa');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const payload = {
+        ID: document.getElementById('crud-id').value || ('DOA-' + Date.now().toString().slice(-5)),
+        Judul: document.getElementById('crud-judul').value.trim(),
+        Kategori: document.getElementById('crud-kategori').value,
+        Sifat: document.getElementById('crud-sifat').value,
+        Urutan: Number(document.getElementById('crud-urutan').value || 1),
+        Putaran: Number(document.getElementById('crud-putaran').value || 0),
+        TeksArab: document.getElementById('crud-arab').value.trim(),
+        TeksLatin: document.getElementById('crud-latin').value.trim(),
+        Terjemahan: document.getElementById('crud-terjemahan').value.trim(),
+        Keterangan: document.getElementById('crud-keterangan').value.trim()
+      };
+
+      const finishSave = (savedObj) => {
+        const idx = state.doaList.findIndex((x) => x.ID === savedObj.ID);
+        if (idx > -1) state.doaList[idx] = savedObj;
+        else state.doaList.push(savedObj);
+        sortDoaList();
+        if (IS_PREVIEW) localStorage.setItem('umroh_preview_doa', JSON.stringify(state.doaList));
+        else localStorage.setItem('umroh_cached_doa', JSON.stringify(state.doaList));
+
+        btn.disabled = false;
+        btn.textContent = 'Simpan Data Doa';
+        closeCrudModal();
+        renderAll();
+        showToast('Data doa berhasil disimpan!');
+      };
+
+      if (IS_PREVIEW || typeof google === 'undefined' || !google.script) {
+        setTimeout(() => finishSave(payload), 250);
+      } else {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.success) finishSave(res.data || payload);
+            else {
+              btn.disabled = false;
+              btn.textContent = 'Simpan Data Doa';
+              showToast(res ? res.message : 'Gagal menyimpan doa');
+            }
+          })
+          .withFailureHandler(() => {
+            btn.disabled = false;
+            btn.textContent = 'Simpan Data Doa';
+            showToast('Koneksi gagal saat menyimpan');
+          })
+          .saveDoa(payload);
+      }
+    }
+
+    function confirmDeleteDoa(id, judul) {
+      openConfirmModal('Hapus Doa?', `Doa "${judul}" akan dihapus permanen dari daftar.`, () => {
+        const finishDelete = () => {
+          state.doaList = state.doaList.filter((d) => d.ID !== id);
+          if (IS_PREVIEW) localStorage.setItem('umroh_preview_doa', JSON.stringify(state.doaList));
+          else localStorage.setItem('umroh_cached_doa', JSON.stringify(state.doaList));
+          renderAll();
+          showToast('Doa berhasil dihapus');
+        };
+
+        if (IS_PREVIEW || typeof google === 'undefined' || !google.script) {
+          finishDelete();
+        } else {
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (res && res.success) finishDelete();
+              else showToast('Gagal menghapus doa di server');
+            })
+            .withFailureHandler(() => showToast('Koneksi gagal saat menghapus'))
+            .deleteDoa(id);
+        }
+      });
+    }
+
+    // =========================================================
+    // 9. UTILITAS (TOAST, MODAL KONFIRMASI, ESCAPE HTML)
+    // =========================================================
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onYes;
+      document.getElementById('btn-confirm-yes').onclick = () => {
+        closeConfirmModal();
+        if (typeof confirmCallback === 'function') confirmCallback();
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // STARTUP APLIKASI
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      loadDoaData();
+    });
+  </script>
+</body>
+</html>
