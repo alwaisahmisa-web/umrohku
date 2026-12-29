@@ -1,0 +1,39 @@
+{
+  "id": "./",
+  "name": "Doa Umroh — Panduan & Kumpulan Doa",
+  "short_name": "Doa Umroh",
+  "description": "Aplikasi Kumpulan Doa Umroh, Penghitung Tawaf & Sa'i, serta Panduan Manasik Offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F9FC",
+  "theme_color": "#A3CFD1",
+  "orientation": "portrait",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
